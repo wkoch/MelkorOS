@@ -17,12 +17,28 @@ source = ["src/system/boot/platform/efi/arch/x86_64/arch_mmu.cpp", "headers/priv
 symbols = ["arch_mmu_post_efi_setup", "physical_memory_range"]
 local = ["boot/src/lib.rs", "platform/uefi/src/main.rs"]
 tests = ["boot/tests/memory.rs", "tools/qemu.py"]
-delta = "Inventário físico apenas. Sem mapa de alocações, troca de CR3 ou realocação de serviços runtime."
+delta = "Inventário sem realocação de serviços runtime. O alocador inicial é mais restritivo que o inventário."
 
 [ports.efi]
 revision = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
 source = ["src/system/boot/platform/efi/arch/x86_64/arch_start.cpp", "src/system/boot/platform/efi/video.cpp"]
 symbols = ["ExitBootServices", "platform_switch_to_logo"]
-local = ["platform/uefi/src/main.rs", "platform/uefi/src/display.rs"]
+local = ["platform/uefi/src/main.rs", "kernel/src/display.rs"]
 tests = ["tools/qemu.py"]
 delta = "Saída via uefi-rs. Mantém o modo GOP atual RGB/BGR de 32 bits. Diagnóstico próprio após a saída."
+
+[ports.frames]
+revision = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
+source = ["src/system/boot/platform/efi/arch/x86_64/arch_mmu.cpp", "src/system/boot/loader/kernel_args.cpp"]
+symbols = ["insert_physical_allocated_range", "arch_mmu_post_efi_setup"]
+local = ["boot/src/frames.rs", "boot/src/ranges.rs", "platform/uefi/src/main.rs"]
+tests = ["boot/tests/frames.rs", "tools/qemu.py"]
+delta = "Lista de páginas convencionais livres em vez de recuperar memória de serviços EFI. Retirada monotônica do topo."
+
+[ports.handoff]
+revision = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
+source = ["headers/private/kernel/boot/kernel_args.h", "src/system/boot/platform/efi/arch/x86_64/arch_mmu.cpp", "src/system/boot/platform/efi/arch/x86_64/arch_start.cpp", "src/system/boot/platform/efi/arch/x86_64/entry.S"]
+symbols = ["kernel_args", "arch_mmu_generate_post_efi_page_tables", "arch_start_kernel", "arch_enter_kernel"]
+local = ["boot/src/handoff.rs", "boot/src/paging.rs", "platform/uefi/src/loader.rs", "kernel/build.rs", "kernel/link.ld", "kernel/src/main.rs", "kernel/src/arch.rs"]
+tests = ["boot/tests/paging.rs", "tools/qemu.py"]
+delta = "ABI interna BootInfo, kernel estático embutido e páginas de 4 KiB. Sem mapa físico integral, GDT própria, SMP ou runtime EFI."

@@ -25,11 +25,18 @@ name = "melkor-boot"
 version = "0.1.0"
 
 [[package]]
-name = "melkor-uefi"
+name = "melkor-kernel"
 version = "0.1.0"
 dependencies = [
  "melkor-boot",
  "noto-sans-mono-bitmap",
+]
+
+[[package]]
+name = "melkor-uefi"
+version = "0.1.0"
+dependencies = [
+ "melkor-boot",
  "uefi",
 ]
 

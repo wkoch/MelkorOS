@@ -1,4 +1,4 @@
-"""Boot isolado. A imagem de teste sinaliza POST_EBS pela debugcon."""
+"""Boot isolado. Só o kernel pode confirmar a troca de pilha e o teste de uma página."""
 import argparse
 import json
 import os
@@ -23,7 +23,7 @@ def smoke(cmd, ram, output):
                 if "error" in response:
                     raise RuntimeError(response)
                 if "return" in response:
-                    return
+                    return response["return"]
             raise RuntimeError("QEMU encerrou antes da resposta")
 
         def timeout(*_):
@@ -42,9 +42,26 @@ def smoke(cmd, ram, output):
             else:
                 raise RuntimeError("Timeout ou encerramento prematuro no boot")
             print(trace.strip())
-            match = re.fullmatch(r"MELKOR POST_EBS mib=(\d+) regions=([1-9]\d*)\n", trace)
-            if not match or not ram * 0.75 <= int(match[1]) <= ram:
-                raise RuntimeError("Mapa inesperado")
+            match = re.fullmatch(
+                r"MELKOR KERNEL mib=(\d+) regions=[1-9]\d* free=(\d+) "
+                r"root=([0-9a-f]+) frame=([0-9a-f]+) probe=4096\n", trace)
+            if not match or not ram * 0.75 <= int(match[1]) <= ram or not 0 < int(match[2]) <= int(match[1]):
+                raise RuntimeError("Mapa ou diagnóstico do kernel inesperado")
+            root, frame = (int(n, 16) for n in match.group(3, 4))
+            if root == frame or any(n < 0x100000 or n % 4096 for n in (root, frame)):
+                raise RuntimeError("Endereços físicos inválidos")
+            regs = qmp("human-monitor-command", **{"command-line": "info registers"})
+            values = {name: int(value, 16) for name, value in re.findall(
+                r"\b(CR3|CR0|EFER|RIP|RSP)=([a-fA-F0-9]+)", regs)}
+            if not (values["CR3"] == root and values["CR0"] & (1 << 16)
+                    and values["EFER"] & (1 << 11)
+                    and 0xffffffff80001000 <= values["RIP"] < 0xffffffff81000000
+                    and 0xffffffff82000000 <= values["RSP"] < 0xffffffff82010000):
+                raise RuntimeError(f"Estado inesperado após o salto: {values}")
+            state = qmp("human-monitor-command", **{"command-line": f"xp /1gx 0x{root:x}"})
+            if not re.fullmatch(r"[a-fA-F0-9]+:\s+0x0+", state.strip()):
+                raise RuntimeError("Identidade baixa ainda mapeada")
+            print(f'CR3={root:x} RIP={values["RIP"]:x} RSP={values["RSP"]:x} NX WP')
             qmp("screendump", filename="boot.png", format="png")
             shutil.copyfile("boot.png", output)
             qmp("quit")

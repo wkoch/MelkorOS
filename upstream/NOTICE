@@ -2,9 +2,10 @@ Haiku — referências para o código de boot
 https://github.com/haiku/haiku
 Os caminhos e as revisões estão em haiku.toml.
 
-kernel_args.cpp, addr_range.h, arch_mmu.cpp, arch_start.cpp, video.cpp,
+kernel_args.cpp, addr_range.h, arch_mmu.cpp, arch_start.cpp, entry.S, video.cpp,
 e partes de kernel_args.h
 
+Copyright 2012, Alex Smith, alex@alex-smith.me.uk.
 Copyright 2010, Ingo Weinhold, ingo_weinhold@gmx.de.
 Copyright 2002-2009, Axel Dörfler, axeld@pinc-software.de. All rights reserved.
 Copyright 2014-2022 Haiku, Inc. All rights reserved.

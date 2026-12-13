@@ -109,25 +109,34 @@ impl Screen {
         self.rect(x - 228, y + 24, 456, 1, 0x344256);
     }
 
-    pub fn ready(&mut self, mib: u64, count: usize) {
+    pub fn ready(&mut self, mib: u64, free: u64) {
         self.header();
         let y = self.height / 2;
         let mut line = Line::new();
         let _ = write!(
             line,
-            "{mib} MiB de RAM no mapa   /   {count} regiões   /   {} x {}",
+            "{mib} MiB no mapa   /   {free} MiB livres   /   {} × {}",
             self.width, self.height
         );
         self.text(y + 46, line.as_str(), MUTED, false);
-        self.text(y + 86, "Serviços de boot UEFI encerrados", OK, false);
-        self.text(y + 112, "Fim do diagnóstico  /  CPU parada", MUTED, false);
+        self.text(y + 84, "Kernel Rust ativo   /   x86-64", OK, false);
+        self.text(
+            y + 110,
+            "Pilha e paginação próprias   /   4 KiB verificados",
+            INK,
+            false,
+        );
+        self.text(y + 148, "Fim do diagnóstico  /  CPU parada", MUTED, false);
     }
 
-    pub fn error(&mut self, error: melkor_boot::Error) {
+    pub fn error(&mut self) {
         self.header();
-        let mut line = Line::new();
-        let _ = write!(line, "Falha no mapa de memória: {error:?}");
-        self.text(self.height / 2 + 46, line.as_str(), 0xff8877, false);
+        self.text(
+            self.height / 2 + 46,
+            "Falha no teste de memória física",
+            0xff8877,
+            false,
+        );
     }
 }
 

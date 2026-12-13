@@ -1,6 +1,7 @@
 use crate::Error;
 
 /// Intervalo em bytes [start, end), sempre alinhado a páginas.
+#[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Region {
     pub start: u64,
@@ -8,6 +9,7 @@ pub struct Region {
 }
 
 /// União ordenada e sem adjacências. Somente o prefixo ativo é observável.
+#[repr(C)]
 #[derive(Debug)]
 pub struct Regions<const N: usize> {
     entries: [Region; N],
@@ -92,5 +94,16 @@ impl<const N: usize> Regions<N> {
             (false, true) => self.replace(first, after, &[right]),
             (false, false) => self.replace(first, after, &[]),
         }
+    }
+}
+
+impl<const N: usize> Regions<N> {
+    pub(super) fn pop_page(&mut self) -> Option<u64> {
+        let region = self.entries[..self.len].last_mut()?;
+        region.end -= crate::PAGE;
+        if region.start == region.end {
+            self.len -= 1;
+        }
+        Some(region.end)
     }
 }

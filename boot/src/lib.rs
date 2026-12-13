@@ -4,6 +4,8 @@
 //! Inventário físico x86-64 do boot. RAM inclui o carregador e a pilha em uso.
 //! Nunca entregue este mapa diretamente a um alocador.
 
+mod frames;
+pub use frames::Frames;
 mod ranges;
 pub use ranges::{Region, Regions};
 
@@ -74,3 +76,6 @@ pub fn physical_memory<const N: usize>(
     }
     Ok(ram)
 }
+
+pub mod handoff;
+pub mod paging;

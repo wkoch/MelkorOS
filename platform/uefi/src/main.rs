@@ -1,10 +1,10 @@
 #![no_std]
 #![no_main]
 
-mod display;
+mod loader;
 
 use core::arch::asm;
-use melkor_boot::{Descriptor, Kind, physical_memory};
+use melkor_boot::{Descriptor, Frames, Kind, handoff::*, physical_memory};
 use uefi::{
     boot::{self, MemoryType},
     mem::memory_map::MemoryMap,
@@ -23,7 +23,7 @@ fn kind(ty: MemoryType) -> Kind {
     }
 }
 
-fn screen() -> Option<display::Screen> {
+fn screen() -> Option<Video> {
     let handle = boot::get_handle_for_protocol::<GraphicsOutput>().ok()?;
     let mut gop = boot::open_protocol_exclusive::<GraphicsOutput>(handle).ok()?;
     let mode = gop.current_mode_info();
@@ -34,69 +34,76 @@ fn screen() -> Option<display::Screen> {
         _ => return None,
     };
     let mut buffer = gop.frame_buffer();
-    // SAFETY: GOP fornece MMIO linear de 32 bits. Não trocamos de modo
-    // nem de tabelas de páginas. Só esta instância escreve após a saída.
-    unsafe { display::Screen::new(buffer.as_mut_ptr(), buffer.size(), w, h, mode.stride(), rgb) }
+    let video = Video {
+        physical: buffer.as_mut_ptr() as u64,
+        width: w.try_into().ok()?,
+        height: h.try_into().ok()?,
+        stride: mode.stride().try_into().ok()?,
+        rgb: rgb.into(),
+    };
+    video.span(buffer.size() as u64)?;
+    Some(video)
 }
 
 #[entry]
 fn main() -> Status {
-    let Some(mut screen) = screen() else {
-        uefi::println!("MelkorOS: GOP RGB/BGR indisponivel");
+    let Some(video) = screen() else {
+        uefi::println!("MelkorOS: modo GOP incompatível");
         return Status::UNSUPPORTED;
     };
+    let Some(layout) = loader::prepare(video) else {
+        uefi::println!("MelkorOS: falha ao preparar kernel, NX, PAT ou paginação");
+        return Status::LOAD_ERROR;
+    };
 
-    // SAFETY: screen() já fechou o protocolo. Não restam referências a
-    // serviços de boot. A imagem e a pilha permanecem reservadas.
+    // SAFETY: o protocolo GOP está fechado. Todo o pool permanece
+    // reservado como LoaderData. Não há chamadas de firmware após a saída.
     let map = unsafe { boot::exit_boot_services(None) };
-    // SAFETY: x86-64 em nível privilegiado, ainda sem IDT própria.
+    // SAFETY: execução privilegiada na CPU de boot, sem IDT própria.
     unsafe { asm!("cli", options(nomem, nostack)) };
     let descriptors = map.entries().map(|d| Descriptor {
-        kind: kind(d.ty),
+        kind: if d.att.contains(boot::MemoryAttribute::RUNTIME) {
+            Kind::Reserved
+        } else {
+            kind(d.ty)
+        },
         start: d.phys_start,
         pages: d.page_count,
     });
-    match physical_memory::<256>(descriptors) {
-        Ok(ram) => {
-            let mib = ram.bytes() >> 20;
-            screen.ready(mib, ram.as_slice().len());
-            #[cfg(feature = "qemu")]
-            trace(format_args!(
-                "MELKOR POST_EBS mib={mib} regions={}\n",
-                ram.as_slice().len()
-            ));
-        }
-        Err(err) => {
-            screen.error(err);
-            #[cfg(feature = "qemu")]
-            trace(format_args!("MELKOR ERROR {err:?}\n"));
-        }
-    }
-    halt()
-}
-
-#[cfg(feature = "qemu")]
-fn trace(args: core::fmt::Arguments<'_>) {
-    use core::fmt::Write;
-    struct DebugCon;
-    impl Write for DebugCon {
-        fn write_str(&mut self, s: &str) -> core::fmt::Result {
-            for byte in s.bytes() {
-                // SAFETY: porta de depuração emulada somente no build para QEMU.
-                unsafe {
-                    asm!("out 0xe9, al", in("al") byte, options(nomem, nostack, preserves_flags))
-                };
-            }
-            Ok(())
-        }
-    }
-    let _ = DebugCon.write_fmt(args);
+    let ram = physical_memory::<256>(descriptors.clone()).expect("mapa físico");
+    let (start, pages) = video.span(u64::MAX).unwrap();
+    let reserved = [
+        Descriptor {
+            start,
+            pages,
+            kind: Kind::Reserved,
+        },
+        Descriptor {
+            start: layout.pool,
+            pages: layout.image.pool_pages(),
+            kind: Kind::Reserved,
+        },
+    ];
+    let frames = Frames::new(descriptors.chain(reserved)).expect("páginas livres");
+    let info = BootInfo {
+        magic: MAGIC,
+        root: layout.root(),
+        ram_bytes: ram.bytes(),
+        regions: ram.as_slice().len() as u64,
+        video,
+        frames,
+    };
+    // SAFETY: único proprietário do pool preparado. IF=0 e firmware encerrado.
+    unsafe { loader::enter(layout, info) }
 }
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
     #[cfg(feature = "qemu")]
-    trace(format_args!("MELKOR PANIC\n"));
+    for byte in b"MELKOR LOADER PANIC\n" {
+        // SAFETY: debugcon emulada apenas na imagem QEMU.
+        unsafe { asm!("out 0xe9, al", in("al") *byte, options(nomem, nostack)) };
+    }
     halt()
 }
 

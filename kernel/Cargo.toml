@@ -1,0 +1,18 @@
+[package]
+name = "melkor-kernel"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "melkor-kernel"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+qemu = []
+
+[dependencies]
+melkor-boot = { path = "../boot" }
+noto-sans-mono-bitmap = { version = "0.4", features = ["size_32", "bold", "unicode-latin-1-supplement"] }

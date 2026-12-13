@@ -16,4 +16,3 @@ qemu = []
 [dependencies]
 melkor-boot = { path = "../../boot" }
 uefi = "0.42.0"
-noto-sans-mono-bitmap = { version = "0.4", features = ["size_32", "bold", "unicode-latin-1-supplement"] }

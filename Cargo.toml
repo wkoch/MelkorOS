@@ -1,5 +1,5 @@
 [workspace]
-members = ["boot", "platform/uefi"]
+members = ["boot", "platform/uefi", "kernel"]
 default-members = ["boot"]
 resolver = "3"
 
