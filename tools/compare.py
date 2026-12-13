@@ -1,5 +1,6 @@
 """Compara a lógica de intervalos com o trecho C++ revisado e fixado por SHA-256."""
 import hashlib
+import os
 import subprocess
 import sys
 import tempfile
@@ -56,7 +57,6 @@ def compare(repo):
         oracle = Path(temp, "haiku")
         subprocess.run(["c++", "-std=c++17", "-O2", "-x", "c++", "-", "-o", oracle],
                        input=PRELUDE + operations + summary + DRIVER, text=True, check=True)
-        import os
         subprocess.run(["cargo", "test", "--locked", "--test", "haiku", "--", "--ignored"],
                        env={**os.environ, "HAIKU_RANGES": str(oracle)}, cwd=ROOT, check=True)
 

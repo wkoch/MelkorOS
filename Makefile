@@ -6,6 +6,7 @@ RAM ?= 256
 .PHONY: check efi smoke run verify
 check:
 	python3 tools/haiku.py
+	python3 tools/test_haiku.py
 	cargo fmt --all -- --check
 	cargo clippy --locked -p melkor-boot --all-targets -- -D warnings
 	cargo clippy --locked -p melkor-uefi --target $(TARGET) --features qemu -- -D warnings

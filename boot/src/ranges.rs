@@ -49,6 +49,18 @@ impl<const N: usize> Regions<N> {
     }
 
     pub(super) fn insert(&mut self, mut r: Region) -> Result<(), Error> {
+        // Mapas já crescentes só precisam consultar o último intervalo.
+        if let Some(last) = self.entries[..self.len].last_mut()
+            && r.start >= last.start
+        {
+            if r.start <= last.end {
+                last.end = last.end.max(r.end);
+                return Ok(());
+            }
+            *self.entries.get_mut(self.len).ok_or(Error::Capacity)? = r;
+            self.len += 1;
+            return Ok(());
+        }
         let rows = self.as_slice();
         let first = rows.partition_point(|p| p.end < r.start);
         let after = rows.partition_point(|p| p.start <= r.end);

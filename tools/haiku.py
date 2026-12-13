@@ -1,5 +1,6 @@
 """Audita os vínculos com Haiku sem alterar a árvore ou executar código upstream."""
 import argparse
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -23,9 +24,12 @@ def manifest():
         if not re.fullmatch("[0-9a-f]{40}", sha):
             raise ValueError(f"Revisão inválida {sha}")
     # Apenas código do sistema. Ferramentas e testes não precisam de um porte.
-    rust = {p.relative_to(ROOT).as_posix()
-            for root in ("boot", "platform", "kernel", "drivers", "userland")
-            for p in (ROOT / root).rglob("*.rs") if "src" in p.relative_to(ROOT).parts}
+    rust = set()
+    for directory, subdirs, files in os.walk(ROOT):
+        subdirs[:] = [d for d in subdirs if not d.startswith(".") and d != "target"]
+        folder = Path(directory).relative_to(ROOT)
+        if "src" in folder.parts:
+            rust.update((folder / f).as_posix() for f in files if f.endswith(".rs"))
     if missing := rust - covered:
         raise ValueError(f"Sem vínculo com o Haiku ou adaptação documentada: {sorted(missing)}")
     return data
