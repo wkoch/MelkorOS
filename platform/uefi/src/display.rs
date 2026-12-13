@@ -78,7 +78,7 @@ impl Screen {
             (FontWeight::Regular, RasterHeight::Size16)
         };
         let advance = get_raster_width(weight, size);
-        let x = self.width.saturating_sub(s.len() * advance) / 2;
+        let x = self.width.saturating_sub(s.chars().count() * advance) / 2;
         for (i, c) in s.chars().enumerate() {
             if let Some(glyph) = get_raster(c, weight, size) {
                 for (dy, row) in glyph.rows().enumerate() {
@@ -106,33 +106,27 @@ impl Screen {
             self.rect(x - 32 + i, y - 110 + slope, 1, 12, INK);
         }
         self.text(y - 34, "MelkorOS", INK, true);
-        self.rect(x - 195, y + 24, 390, 1, 0x344256);
+        self.rect(x - 228, y + 24, 456, 1, 0x344256);
     }
 
     pub fn ready(&mut self, mib: u64, count: usize) {
         self.header();
         let y = self.height / 2;
-        let mut line = Line {
-            bytes: [0; 128],
-            len: 0,
-        };
+        let mut line = Line::new();
         let _ = write!(
             line,
-            "{mib} MiB de RAM   /   {count} regioes   /   {} x {}",
+            "{mib} MiB de RAM no mapa   /   {count} regiões   /   {} x {}",
             self.width, self.height
         );
         self.text(y + 46, line.as_str(), MUTED, false);
-        self.text(y + 86, "Mapa de memoria pronto", OK, false);
-        self.text(y + 112, "Fim do diagnostico  /  CPU parada", MUTED, false);
+        self.text(y + 86, "Serviços de boot UEFI encerrados", OK, false);
+        self.text(y + 112, "Fim do diagnóstico  /  CPU parada", MUTED, false);
     }
 
     pub fn error(&mut self, error: melkor_boot::Error) {
         self.header();
-        let mut line = Line {
-            bytes: [0; 128],
-            len: 0,
-        };
-        let _ = write!(line, "Falha no mapa de memoria: {error:?}");
+        let mut line = Line::new();
+        let _ = write!(line, "Falha no mapa de memória: {error:?}");
         self.text(self.height / 2 + 46, line.as_str(), 0xff8877, false);
     }
 }
@@ -150,6 +144,13 @@ struct Line {
 }
 
 impl Line {
+    fn new() -> Self {
+        Self {
+            bytes: [0; 128],
+            len: 0,
+        }
+    }
+
     fn as_str(&self) -> &str {
         core::str::from_utf8(&self.bytes[..self.len]).unwrap_or("")
     }

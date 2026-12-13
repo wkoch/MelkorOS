@@ -5,6 +5,7 @@ RAM ?= 256
 
 .PHONY: check efi smoke run verify
 check:
+	python3 tools/haiku.py
 	cargo fmt --all -- --check
 	cargo clippy --locked -p melkor-boot --all-targets -- -D warnings
 	cargo clippy --locked -p melkor-uefi --target $(TARGET) --features qemu -- -D warnings
@@ -15,8 +16,8 @@ efi:
 	install -Dm644 $(IMAGE) target/esp/EFI/BOOT/BOOTX64.EFI
 
 smoke:
-	$(BUILD) --features qemu
-	python3 tools/qemu.py $(IMAGE) $(RAM)
+	$(BUILD) --features qemu --target-dir target/qemu
+	python3 tools/qemu.py target/qemu/$(TARGET)/release/melkor.efi $(RAM)
 
 run: efi
 	python3 tools/qemu.py target/esp/EFI/BOOT/BOOTX64.EFI $(RAM) --interactive

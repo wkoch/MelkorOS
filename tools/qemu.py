@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -25,6 +26,11 @@ def smoke(cmd, ram, output):
                     return
             raise RuntimeError("QEMU encerrou antes da resposta")
 
+        def timeout(*_):
+            raise TimeoutError("Tempo total do teste QEMU excedeu 50 s")
+
+        signal.signal(signal.SIGALRM, timeout)
+        signal.alarm(50)
         try:
             qmp("qmp_capabilities")
             deadline = time.monotonic() + 40
@@ -43,6 +49,7 @@ def smoke(cmd, ram, output):
             shutil.copyfile("boot.png", output)
             qmp("quit")
         finally:
+            signal.alarm(0)
             if vm.poll() is None:
                 vm.terminate()
                 try:
