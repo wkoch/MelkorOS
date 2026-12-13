@@ -1,0 +1,167 @@
+use core::fmt::{self, Write};
+use noto_sans_mono_bitmap::{FontWeight, RasterHeight, get_raster, get_raster_width};
+
+const BG: u32 = 0x101621;
+const INK: u32 = 0xf5f6fa;
+const MUTED: u32 = 0xaab8cd;
+const GOLD: u32 = 0xffbd58;
+const OK: u32 = 0x5ee1bd;
+
+pub struct Screen {
+    base: *mut u32,
+    width: usize,
+    height: usize,
+    stride: usize,
+    rgb: bool,
+}
+
+impl Screen {
+    /// # Safety
+    /// A região deve permanecer mapeada e gravável durante toda a exibição.
+    pub unsafe fn new(
+        base: *mut u8,
+        bytes: usize,
+        width: usize,
+        height: usize,
+        stride: usize,
+        rgb: bool,
+    ) -> Option<Self> {
+        let size = stride.checked_mul(height)?.checked_mul(4)?;
+        if width < 640
+            || height < 400
+            || stride < width
+            || size > bytes
+            || base.is_null()
+            || !base.cast::<u32>().is_aligned()
+            || base.addr().checked_add(size).is_none()
+        {
+            return None;
+        }
+        Some(Self {
+            base: base.cast(),
+            width,
+            height,
+            stride,
+            rgb,
+        })
+    }
+
+    fn pixel(&mut self, x: usize, y: usize, color: u32) {
+        if x >= self.width || y >= self.height {
+            return;
+        }
+        let value = if self.rgb {
+            color.swap_bytes() >> 8
+        } else {
+            color
+        };
+        // SAFETY: dimensões e stride validados em new, coordenadas acima.
+        unsafe {
+            self.base
+                .wrapping_add(y * self.stride + x)
+                .write_volatile(value)
+        }
+    }
+
+    fn rect(&mut self, x: usize, y: usize, w: usize, h: usize, color: u32) {
+        for row in y..y + h {
+            for col in x..x + w {
+                self.pixel(col, row, color);
+            }
+        }
+    }
+
+    fn text(&mut self, y: usize, s: &str, color: u32, large: bool) {
+        let (weight, size) = if large {
+            (FontWeight::Bold, RasterHeight::Size32)
+        } else {
+            (FontWeight::Regular, RasterHeight::Size16)
+        };
+        let advance = get_raster_width(weight, size);
+        let x = self.width.saturating_sub(s.len() * advance) / 2;
+        for (i, c) in s.chars().enumerate() {
+            if let Some(glyph) = get_raster(c, weight, size) {
+                for (dy, row) in glyph.rows().enumerate() {
+                    for (dx, alpha) in row.iter().enumerate() {
+                        if *alpha != 0 {
+                            self.pixel(
+                                x + i * advance + dx,
+                                y + dy,
+                                blend(color, u32::from(*alpha)),
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn header(&mut self) {
+        self.rect(0, 0, self.width, self.height, BG);
+        let (x, y) = (self.width / 2, self.height / 2);
+        for i in 0..64 {
+            let slope = i.min(63 - i);
+            self.rect(x - 48 + i / 2, y - 120 + i, 10, 1, GOLD);
+            self.rect(x + 38 - i / 2, y - 120 + i, 10, 1, GOLD);
+            self.rect(x - 32 + i, y - 110 + slope, 1, 12, INK);
+        }
+        self.text(y - 34, "MelkorOS", INK, true);
+        self.rect(x - 195, y + 24, 390, 1, 0x344256);
+    }
+
+    pub fn ready(&mut self, mib: u64, count: usize) {
+        self.header();
+        let y = self.height / 2;
+        let mut line = Line {
+            bytes: [0; 128],
+            len: 0,
+        };
+        let _ = write!(
+            line,
+            "{mib} MiB de RAM   /   {count} regioes   /   {} x {}",
+            self.width, self.height
+        );
+        self.text(y + 46, line.as_str(), MUTED, false);
+        self.text(y + 86, "Mapa de memoria pronto", OK, false);
+        self.text(y + 112, "Fim do diagnostico  /  CPU parada", MUTED, false);
+    }
+
+    pub fn error(&mut self, error: melkor_boot::Error) {
+        self.header();
+        let mut line = Line {
+            bytes: [0; 128],
+            len: 0,
+        };
+        let _ = write!(line, "Falha no mapa de memoria: {error:?}");
+        self.text(self.height / 2 + 46, line.as_str(), 0xff8877, false);
+    }
+}
+
+fn blend(color: u32, alpha: u32) -> u32 {
+    let channel = |shift: u32| {
+        ((((color >> shift) & 255) * alpha + ((BG >> shift) & 255) * (255 - alpha)) / 255) << shift
+    };
+    channel(16) | channel(8) | channel(0)
+}
+
+struct Line {
+    bytes: [u8; 128],
+    len: usize,
+}
+
+impl Line {
+    fn as_str(&self) -> &str {
+        core::str::from_utf8(&self.bytes[..self.len]).unwrap_or("")
+    }
+}
+impl Write for Line {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        let end = self.len + s.len();
+        self.bytes
+            .get_mut(self.len..end)
+            .ok_or(fmt::Error)?
+            .copy_from_slice(s.as_bytes());
+        self.len = end;
+        Ok(())
+    }
+}

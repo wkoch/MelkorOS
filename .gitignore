@@ -1,0 +1,4 @@
+/target/
+/.tools/
+/.100x/
+__pycache__/

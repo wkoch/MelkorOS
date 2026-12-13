@@ -1,0 +1,19 @@
+[package]
+name = "melkor-uefi"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "melkor"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+qemu = []
+
+[dependencies]
+melkor-boot = { path = "../../boot" }
+uefi = "0.42.0"
+noto-sans-mono-bitmap = { version = "0.4", features = ["size_32", "bold"] }

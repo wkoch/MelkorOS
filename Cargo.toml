@@ -1,0 +1,14 @@
+[workspace]
+members = ["boot", "platform/uefi"]
+default-members = ["boot"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+publish = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+overflow-checks = true
+panic = "abort"
