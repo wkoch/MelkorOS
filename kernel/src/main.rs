@@ -3,6 +3,7 @@
 
 mod arch;
 mod display;
+mod exceptions;
 
 use core::arch::asm;
 use melkor_boot::{PAGE, handoff::*};
@@ -16,21 +17,11 @@ extern "sysv64" fn kernel_entry(address: u64) -> ! {
     assert_eq!(info.magic, MAGIC);
     // SAFETY: a entrada só é chamada no mapa próprio, com IF=0 e só a CPU inicial.
     assert!(unsafe { arch::assume_root(info.root) });
-    let v = info.video;
-    let (_, pages) = v.span(u64::MAX).unwrap();
-    let offset = v.physical % PAGE;
-    // SAFETY: o carregador validou a extensão GOP e mapeou VIDEO como MMIO.
-    let mut screen = unsafe {
-        display::Screen::new(
-            (VIDEO + offset) as *mut u8,
-            (pages * PAGE - offset) as usize,
-            v.width as usize,
-            v.height as usize,
-            v.stride as usize,
-            v.rgb != 0,
-        )
-    }
-    .unwrap();
+    // SAFETY: CPU inicial em CPL0, IF=0. O novo mapa inclui as quatro ISTs
+    // e o vídeo. A instalação é única e precede o primeiro teste físico.
+    unsafe { exceptions::install(info.video) };
+    // SAFETY: o carregador validou o modo e o mapeamento MMIO permanece ativo.
+    let mut screen = unsafe { display::Screen::from_video(info.video) }.unwrap();
 
     let Some(frame) = info.frames.allocate() else {
         screen.error();
@@ -43,6 +34,8 @@ extern "sysv64" fn kernel_entry(address: u64) -> ! {
     }
     let mib = info.ram_bytes >> 20;
     let free = (info.frames.remaining() * PAGE) >> 20;
+    #[cfg(feature = "qemu")]
+    exceptions::exercise();
     screen.ready(mib, free);
     #[cfg(feature = "qemu")]
     trace(format_args!(

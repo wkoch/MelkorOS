@@ -66,7 +66,7 @@ pub struct Layout {
 
 impl Layout {
     pub fn info(&self) -> u64 {
-        self.pool + self.image.size + STACK_PAGES * PAGE
+        self.pool + self.image.size + (STACK_PAGES + IST_COUNT as u64 * IST_PAGES) * PAGE
     }
 
     pub fn root(&self) -> u64 {
@@ -118,6 +118,10 @@ impl Layout {
             b.map(BASE + start, self.pool + start, (end - start) / PAGE, flags)?;
         }
         b.map(STACK, self.pool + img.size, STACK_PAGES, RW)?;
+        for index in 1..=IST_COUNT {
+            let phys = self.pool + img.size + STACK_PAGES * PAGE + (index - 1) as u64 * IST_BYTES;
+            b.map(ist_top(index) - IST_BYTES, phys, IST_PAGES, RW)?;
+        }
         b.map(INFO, self.info(), INFO_PAGES, RW)?;
         b.map(ROOT, self.root(), 1, RW)?;
         // A segunda página da janela expõe sua tabela. A primeira começa ausente.

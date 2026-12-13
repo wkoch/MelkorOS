@@ -4,11 +4,21 @@ import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+
+import compare_descriptors
 
 from haiku import git, report
 
 
 class Report(unittest.TestCase):
+    def test_changed_descriptors_are_never_compiled(self):
+        with patch("compare_descriptors.subprocess.check_output", return_value=b"changed"), \
+                patch("compare_descriptors.subprocess.run") as run:
+            with self.assertRaisesRegex(SystemExit, "descriptors.cpp mudou"):
+                compare_descriptors.compare("unused")
+            run.assert_not_called()
+
     def test_different_revisions_and_new_source(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

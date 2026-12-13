@@ -55,7 +55,26 @@ fn permissions_guard_pages_and_scratch_window() {
     assert_eq!(at(BASE + 4 * PAGE), Some((l.pool + 4 * PAGE, nx | 3)));
     assert_eq!(at(BASE + 5 * PAGE), None);
     assert_eq!(at(STACK - PAGE), None);
-    assert_eq!(at(STACK_TOP - 1), Some((l.info() - PAGE, nx | 3)));
+    let first_ist = l.pool + l.image.size + STACK_PAGES * PAGE;
+    assert_eq!(at(STACK_TOP - 1), Some((first_ist - PAGE, nx | 3)));
+    let mut phys = first_ist;
+    let mut guard = STACK_TOP;
+    for index in 1..=4 {
+        assert_eq!(at(guard), None);
+        for _ in 0..8 {
+            guard += PAGE;
+            assert_eq!(at(guard), Some((phys, nx | 3)));
+            phys += PAGE;
+        }
+        guard += PAGE;
+        assert_eq!(ist_top(index), guard);
+        assert_eq!(at(guard), None);
+    }
+    assert_eq!(phys, l.info());
+    assert_eq!(
+        l.root() + TABLE_PAGES as u64 * PAGE,
+        l.pool + l.image.pool_pages() * PAGE
+    );
     assert_eq!(at(STACK_TOP), None);
     assert_eq!(at(INFO), Some((l.info(), nx | 3)));
     assert_eq!(at(ROOT), Some((l.root(), nx | 3)));

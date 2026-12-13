@@ -1,7 +1,10 @@
 repository = "https://github.com/haiku/haiku.git"
 # Revisão até a qual também foram avaliados arquivos novos nos diretórios abaixo.
 baseline = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
-watch = ["headers/private/kernel/boot/", "src/system/boot/"]
+watch = [
+    "headers/private/kernel/boot/", "src/system/boot/",
+    "headers/private/kernel/arch/x86/64/", "src/system/kernel/arch/x86/64/",
+]
 
 [ports.ranges]
 revision = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
@@ -41,4 +44,20 @@ source = ["headers/private/kernel/boot/kernel_args.h", "src/system/boot/platform
 symbols = ["kernel_args", "arch_mmu_generate_post_efi_page_tables", "arch_start_kernel", "arch_enter_kernel"]
 local = ["boot/src/handoff.rs", "boot/src/paging.rs", "platform/uefi/src/loader.rs", "kernel/build.rs", "kernel/link.ld", "kernel/src/main.rs", "kernel/src/arch.rs"]
 tests = ["boot/tests/paging.rs", "tools/qemu.py"]
-delta = "ABI interna BootInfo, kernel estático embutido e páginas de 4 KiB. Sem mapa físico integral, GDT própria, SMP ou runtime EFI."
+delta = "ABI interna BootInfo, kernel estático embutido e páginas de 4 KiB. Sem mapa físico integral, SMP ou runtime EFI."
+
+[ports.exceptions]
+revision = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
+source = [
+    "headers/private/kernel/arch/x86/64/descriptors.h",
+    "src/system/kernel/arch/x86/64/descriptors.cpp",
+    "src/system/kernel/arch/x86/64/interrupts.S",
+    "src/system/kernel/arch/x86/arch_int.cpp",
+]
+symbols = ["x86_descriptors_preboot_init_percpu", "InterruptDescriptor::Generate", "DEFINE_ISR_E", "x86_page_fault_exception"]
+local = [
+    "kernel/src/lib.rs", "kernel/src/entry.S", "kernel/src/exceptions.rs",
+    "kernel/src/main.rs", "kernel/src/display.rs", "boot/src/handoff.rs", "boot/src/paging.rs",
+]
+tests = ["kernel/src/lib.rs", "boot/tests/paging.rs", "tools/qemu.py", "tools/compare_descriptors.py", "Makefile"]
+delta = "CPU inicial e portas DPL0. IST1 para #DF como no Haiku, mais três pilhas. Diagnóstico fatal, sem retorno, modo usuário ou IRQs. Códigos de erro também para #CP, #VC e #SX."

@@ -1,4 +1,9 @@
 use core::fmt::{self, Write};
+use melkor_boot::{
+    PAGE,
+    handoff::{VIDEO, Video},
+};
+use melkor_kernel::Fault;
 use noto_sans_mono_bitmap::{FontWeight, RasterHeight, get_raster, get_raster_width};
 
 const BG: u32 = 0x101621;
@@ -18,31 +23,14 @@ pub struct Screen {
 impl Screen {
     /// # Safety
     /// A região deve permanecer mapeada e gravável durante toda a exibição.
-    pub unsafe fn new(
-        base: *mut u8,
-        bytes: usize,
-        width: usize,
-        height: usize,
-        stride: usize,
-        rgb: bool,
-    ) -> Option<Self> {
-        let size = stride.checked_mul(height)?.checked_mul(4)?;
-        if width < 640
-            || height < 400
-            || stride < width
-            || size > bytes
-            || base.is_null()
-            || !base.cast::<u32>().is_aligned()
-            || base.addr().checked_add(size).is_none()
-        {
-            return None;
-        }
+    pub unsafe fn from_video(video: Video) -> Option<Self> {
+        video.span(u64::MAX)?;
         Some(Self {
-            base: base.cast(),
-            width,
-            height,
-            stride,
-            rgb,
+            base: (VIDEO + video.physical % PAGE) as *mut u32,
+            width: video.width as usize,
+            height: video.height as usize,
+            stride: video.stride as usize,
+            rgb: video.rgb != 0,
         })
     }
 
@@ -122,11 +110,52 @@ impl Screen {
         self.text(y + 84, "Kernel Rust ativo   /   x86-64", OK, false);
         self.text(
             y + 110,
-            "Pilha e paginação próprias   /   4 KiB verificados",
+            "GDT, TSS e IDT ativas   /   4 KiB verificados",
             INK,
             false,
         );
         self.text(y + 148, "Fim do diagnóstico  /  CPU parada", MUTED, false);
+    }
+
+    pub fn fault(&mut self, fault: &Fault, cr2: u64) {
+        self.rect(0, 0, self.width, self.height, BG);
+        let y = self.height / 2;
+        let caption = if cfg!(any(
+            feature = "fault-page",
+            feature = "fault-opcode",
+            feature = "fault-double"
+        )) {
+            "MelkorOS   /   TESTE DE EXCEÇÃO"
+        } else {
+            "MelkorOS   /   EXCEÇÃO DO KERNEL"
+        };
+        self.text(y - 162, caption, GOLD, false);
+        self.text(y - 126, fault.title(), 0xff8877, true);
+        self.text(y - 80, fault.detail(cr2), INK, false);
+        self.rect(self.width / 2 - 210, y - 44, 420, 1, 0x344256);
+        let mut line = Line::new();
+        let _ = write!(line, "Vetor {}", fault.vector);
+        if fault.has_error_code() {
+            let _ = write!(line, "   /   Erro 0x{:x}", fault.error);
+        }
+        self.text(y - 22, line.as_str(), INK, false);
+        for (i, (label, value)) in [("RIP", fault.rip), ("RSP", fault.rsp), ("CR2", cr2)]
+            .into_iter()
+            .enumerate()
+        {
+            if i == 2 && fault.vector != 14 {
+                continue;
+            }
+            let mut row = Line::new();
+            let _ = write!(row, "{label}   0x{value:016x}");
+            self.text(y + 14 + i * 24, row.as_str(), MUTED, false);
+        }
+        self.text(
+            y + 128,
+            "Execução interrompida   /   CPU parada",
+            INK,
+            false,
+        );
     }
 
     pub fn error(&mut self) {

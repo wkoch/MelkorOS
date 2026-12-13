@@ -3,7 +3,7 @@ BASE = 0xffffffff80000000;
 SECTIONS {
     . = BASE;
     .header : {
-        QUAD(0x4d454c4b4f520001)
+        QUAD(0x4d454c4b4f520002)
         QUAD(kernel_entry)
         QUAD(ADDR(.rodata) - BASE)
         QUAD(ADDR(.data) - BASE)

@@ -1,10 +1,16 @@
-Haiku — referências para o código de boot
+Haiku — referências para o carregador e o kernel
 https://github.com/haiku/haiku
 Os caminhos e as revisões estão em haiku.toml.
 
 kernel_args.cpp, addr_range.h, arch_mmu.cpp, arch_start.cpp, entry.S, video.cpp,
-e partes de kernel_args.h
+descriptors.h, descriptors.cpp, interrupts.S e partes de kernel_args.h e arch_int.cpp
 
+Copyright 2014, Paweł Dziepak, pdziepak@quarnos.org.
+Copyright 2018, Jérôme Duval, jerome.duval@gmail.com.
+Copyright 2008-2011, Michael Lotz, mmlr@mlotz.ch.
+Copyright 2010, Clemens Zeidler, haiku@clemens-zeidler.de.
+Copyright 2009-2011, Ingo Weinhold, ingo_weinhold@gmx.de.
+Copyright 2002-2010, Axel Dörfler, axeld@pinc-software.de.
 Copyright 2012, Alex Smith, alex@alex-smith.me.uk.
 Copyright 2010, Ingo Weinhold, ingo_weinhold@gmx.de.
 Copyright 2002-2009, Axel Dörfler, axeld@pinc-software.de. All rights reserved.
@@ -31,7 +37,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-NewOS — kernel_args.h
+NewOS — kernel_args.h e arch_int.cpp
 
 /*
 ** Copyright 2001-2004, Travis Geiselbrecht.

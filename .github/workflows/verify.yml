@@ -23,3 +23,4 @@ jobs:
           done < "$RUNNER_TEMP/revisions"
           python3 tools/haiku.py "$repo" --to "$(head -n 1 "$RUNNER_TEMP/revisions")"
           python3 tools/compare.py "$repo"
+          python3 tools/compare_descriptors.py "$repo"

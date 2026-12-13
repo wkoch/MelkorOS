@@ -1,12 +1,22 @@
 //! ABI interna do carregador e do kernel x86-64, compilados juntos.
 use crate::{Frames, PAGE};
 
-pub const MAGIC: u64 = 0x4d454c4b4f520001;
+pub const MAGIC: u64 = 0x4d454c4b4f520002;
 pub const BASE: u64 = 0xffff_ffff_8000_0000;
 pub const INFO: u64 = BASE + 0x0100_0000;
 pub const STACK: u64 = BASE + 0x0200_0000;
 pub const STACK_PAGES: u64 = 16;
 pub const STACK_TOP: u64 = STACK + STACK_PAGES * PAGE;
+// Uma página ausente antes de cada pilha e depois da última.
+pub const IST_COUNT: usize = 4;
+pub const IST_PAGES: u64 = 8;
+pub const IST_BYTES: u64 = IST_PAGES * PAGE;
+
+pub const fn ist_top(index: usize) -> u64 {
+    assert!(index >= 1 && index <= IST_COUNT);
+    STACK_TOP + index as u64 * (IST_BYTES + PAGE)
+}
+
 pub const ROOT: u64 = BASE + 0x0300_0000;
 pub const WINDOW: u64 = BASE + 0x0400_0000;
 pub const WINDOW_PT: u64 = WINDOW + PAGE;
@@ -84,6 +94,10 @@ impl Image {
     }
 
     pub fn pool_pages(self) -> u64 {
-        self.size / PAGE + STACK_PAGES + INFO_PAGES + TABLE_PAGES as u64
+        self.size / PAGE
+            + STACK_PAGES
+            + IST_COUNT as u64 * IST_PAGES
+            + INFO_PAGES
+            + TABLE_PAGES as u64
     }
 }

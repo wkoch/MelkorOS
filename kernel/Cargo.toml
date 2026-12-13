@@ -12,6 +12,9 @@ bench = false
 
 [features]
 qemu = []
+fault-page = ["qemu"]
+fault-opcode = ["qemu"]
+fault-double = ["qemu"]
 
 [dependencies]
 melkor-boot = { path = "../boot" }
