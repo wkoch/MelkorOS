@@ -69,10 +69,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", nargs="?", help="clone local do Haiku")
     parser.add_argument("--to", default="HEAD", help="referência Git de destino")
+    parser.add_argument("--revisions", action="store_true", help="listar revisões necessárias ao CI")
     args = parser.parse_args()
     try:
         data = manifest()
-        if args.repo:
+        if args.revisions:
+            print(data["baseline"])
+            for sha in sorted({p["revision"] for p in data["ports"].values()} - {data["baseline"]}):
+                print(sha)
+        elif args.repo:
             report(args.repo, args.to, data)
         else:
             print(f'{len(data["ports"])} componentes com origem e testes registrados')

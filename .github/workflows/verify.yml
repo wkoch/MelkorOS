@@ -1,0 +1,25 @@
+name: Verificar MelkorOS
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf
+      - run: make verify
+      - name: Conferir a referência C++ do Haiku
+        run: |
+          repo="$RUNNER_TEMP/haiku"
+          git init --bare "$repo"
+          git -C "$repo" remote add origin https://github.com/haiku/haiku.git
+          python3 tools/haiku.py --revisions > "$RUNNER_TEMP/revisions"
+          while read -r sha; do
+            git -C "$repo" fetch --depth=1 --filter=blob:none origin "$sha"
+          done < "$RUNNER_TEMP/revisions"
+          python3 tools/haiku.py "$repo" --to "$(head -n 1 "$RUNNER_TEMP/revisions")"
+          python3 tools/compare.py "$repo"
