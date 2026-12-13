@@ -1,0 +1,28 @@
+repository = "https://github.com/haiku/haiku.git"
+# Revisão até a qual também foram avaliados arquivos novos nos diretórios abaixo.
+baseline = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
+watch = ["headers/private/kernel/boot/", "src/system/boot/"]
+
+[ports.ranges]
+revision = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
+source = ["headers/private/kernel/boot/addr_range.h", "src/system/boot/loader/kernel_args.cpp"]
+symbols = ["insert_address_range", "remove_address_range", "sort_address_ranges", "total_address_ranges_size"]
+local = ["boot/src/ranges.rs"]
+tests = ["boot/tests/memory.rs", "boot/tests/haiku.rs"]
+delta = "Somente intervalos de páginas. Ordem mantida na inserção, erro de capacidade antes de modificar a lista."
+
+[ports.memory]
+revision = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
+source = ["src/system/boot/platform/efi/arch/x86_64/arch_mmu.cpp", "headers/private/kernel/boot/kernel_args.h"]
+symbols = ["arch_mmu_post_efi_setup", "physical_memory_range"]
+local = ["boot/src/lib.rs", "platform/uefi/src/main.rs"]
+tests = ["boot/tests/memory.rs", "tools/qemu.py"]
+delta = "Inventário físico apenas. Sem mapa de alocações, troca de CR3 ou realocação de serviços runtime."
+
+[ports.efi]
+revision = "08065e7274cf8df4f54412143a7ff3e7991fc0ba"
+source = ["src/system/boot/platform/efi/arch/x86_64/arch_start.cpp", "src/system/boot/platform/efi/video.cpp"]
+symbols = ["ExitBootServices", "platform_switch_to_logo"]
+local = ["platform/uefi/src/main.rs", "platform/uefi/src/display.rs"]
+tests = ["tools/qemu.py"]
+delta = "Saída via uefi-rs. Mantém o modo GOP atual RGB/BGR de 32 bits. Diagnóstico próprio após a saída."
