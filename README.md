@@ -6,6 +6,14 @@ Reescrita incremental do Haiku em Rust para x86-64. O primeiro alvo físico é o
 
 ![Boot real no QEMU com 16 GiB de RAM virtual](docs/boot.png)
 
+## Por que Melkor?
+
+O nome vem de *O Silmarillion*, de J. R. R. Tolkien. Na música que dá origem ao mundo, Melkor resolve tocar sua própria melodia.
+
+Do [Melkor Linux](https://melkor.wkoch.com.br/) herdamos o nome e o mascote, um tanuki com jeito de guaxinim, lenço vermelho e gosto pelo caos. Na gravura do projeto anterior, ele toca uma harpa cujas cordas viram montanhas.
+
+*E se eu puxar esta corda aqui?*
+
 ## Executar
 
 Em Linux x86-64, use rustup, um compilador C, GNU Make, Python 3.11+, QEMU x86 e OVMF. O arquivo `rust-toolchain.toml` fixa o Rust e o alvo UEFI. Em Debian ou Ubuntu, os pacotes do emulador são `qemu-system-x86` e `ovmf`.
