@@ -1,0 +1,24 @@
+# made by 100x verify mutate
+# command: make smoke
+# defect: kernel/src/arch.rs:19 edit: Manter a identidade baixa após entrar no kernel
+# exit: 2
+# digest: 93645ce9996cfc2a
+FAIL  kernel. a planted defect made the check fail at kernel/src/arch.rs:19: edit: Manter a identidade baixa após entrar no kernel (exit 2)
+cargo build --locked --release -p melkor-kernel --target x86_64-unknown-none --target-dir target/qemu --features qemu
+   Compiling melkor-kernel v0.1.0 (<project>/kernel)
+    Finished `release` profile [optimized] target(s) in 0.15s
+objcopy -O binary target/qemu/x86_64-unknown-none/release/melkor-kernel target/qemu/kernel.bin
+MELKOR_KERNEL="<project>/target/qemu/kernel.bin" cargo build --locked --release -p melkor-uefi --target x86_64-unknown-uefi --features qemu --target-dir target/qemu
+   Compiling melkor-uefi v0.1.0 (<project>/platform/uefi)
+    Finished `release` profile [optimized] target(s) in 0.24s
+python3 tools/qemu.py target/qemu/x86_64-unknown-uefi/release/melkor.efi 256
+qemu-system-x86_64: terminating on signal 15 from pid 146131 (python3)
+MELKOR KERNEL mib=249 regions=7 free=203 root=dc7e000 frame=e4fc000 probe=4096
+Traceback (most recent call last):
+  File "<project>/tools/qemu.py", line 103, in <module>
+    smoke(cmd, args.ram, output)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tools/qemu.py", line 63, in smoke
+    raise RuntimeError("Identidade baixa ainda mapeada")
+RuntimeError: Identidade baixa ainda mapeada
+make: *** [Makefile:28: smoke] Error 1

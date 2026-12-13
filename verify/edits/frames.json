@@ -1,0 +1,4 @@
+[
+  {"file":"boot/src/frames.rs","find":"free.remove(span)?;","replace":"let _ = span;","why":"Ignorar reservas sobrepostas"},
+  {"file":"boot/src/ranges.rs","find":"region.end -= crate::PAGE;","replace":"region.end -= 2 * crate::PAGE;","why":"Saltar um quadro em cada retirada"}
+]

@@ -1,0 +1,5 @@
+[
+  {"file":"boot/src/paging.rs","find":"const RX: u64 = PRESENT;","replace":"const RX: u64 = PRESENT | WRITE;","why":"Permitir escrita em código"},
+  {"file":"boot/src/paging.rs","find":"b.map(STACK,","replace":"b.map(STACK - PAGE,","why":"Invadir a página de guarda"},
+  {"file":"boot/src/handoff.rs","find":"word(0)? == MAGIC","replace":"true","why":"Aceitar uma imagem de ABI desconhecida"}
+]

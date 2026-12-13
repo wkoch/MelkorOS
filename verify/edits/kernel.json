@@ -1,0 +1,3 @@
+[
+  {"file":"kernel/src/arch.rs","find":"(ROOT as *mut u64).write_volatile(0);","replace":"let _ = ROOT;","why":"Manter a identidade baixa após entrar no kernel"}
+]

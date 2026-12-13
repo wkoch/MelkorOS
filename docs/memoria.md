@@ -12,7 +12,33 @@ A entrada é uma sequência finita e repetível de descritores em páginas de 4 
 
 Os intervalos [início, fim) são positivos, ordenados e separados. Inserir une adjacências. Remover pode dividir uma região em duas. Um descritor de zero páginas alinhado não muda o mapa. Desalinhamento, estouro aritmético, capacidade insuficiente em qualquer passo ou mapa vazio geram erro sem publicar RAM parcial. O limite atual é de 256 intervalos intermediários. A ordem pode influenciar o pico de capacidade necessário.
 
-**RAM inventariada ainda inclui memória ocupada.** Antes de entregar páginas a um alocador, é preciso reservar a imagem, pilha, mapa, tabelas de páginas, framebuffer e demais estruturas vivas. Não implementamos o mapa separado de alocações do Haiku nem sua transição de memória virtual. O valor exibido em MiB é truncado.
+**RAM inventariada ainda inclui memória ocupada.** Os valores na tela são truncados em MiB. Descritores marcados como runtime são tratados como reservados, inclusive quando o tipo sugere RAM convencional.
+
+## Páginas livres e entrada no kernel
+
+O [código de entrada do Haiku](https://github.com/haiku/haiku/blob/08065e7274cf8df4f54412143a7ff3e7991fc0ba/src/system/boot/platform/efi/arch/x86_64/entry.S) troca a raiz da paginação, instala uma GDT e chama o kernel. O MelkorOS implementa por enquanto a troca de raiz, a pilha e a chamada SysV. A estrutura `BootInfo` é interna e versionada, sem compatibilidade binária com `kernel_args`.
+
+1. O linker posiciona o kernel em `0xffffffff80000000`. O carregador verifica o cabeçalho da imagem embutida, o endereço de entrada e os limites das seções. Isso valida o formato, sem autenticar a imagem.
+2. Antes de sair do firmware, o carregador reserva um bloco contíguo de `LoaderData` abaixo de 4 GiB para a imagem, uma pilha de 64 KiB, os argumentos e até 64 páginas de tabelas. O modo atual precisa de NX e paginação de quatro níveis. As entradas 0 e 3 da PAT devem ser WB e UC para RAM e vídeo, respectivamente. Veja a [referência AMD64, volume 2, capítulo 7](https://www.amd.com/content/dam/amd/en/documents/processor-tech-docs/programmer-references/24593.pdf).
+3. Após `ExitBootServices`, [Frames](../boot/src/frames.rs) une somente regiões convencionais, retira sobreposições com todos os demais tipos e exclui explicitamente o bloco reservado e o framebuffer. Ainda não recupera páginas de serviços de boot. Cada retirada consome o último quadro de 4 KiB em tempo constante, sem devolução.
+4. [Layout](../boot/src/paging.rs) separa código RX, constantes somente leitura e dados graváveis NX. As páginas adjacentes à pilha ficam sem mapeamento. O único mapeamento baixo cobre o salto que carrega CR3. O kernel remove o mapeamento e recarrega CR3 antes do teste.
+5. O kernel mapeia o quadro retirado numa janela temporária, grava um padrão diferente em cada palavra de 64 bits, confere as 512 palavras, zera e desmapeia a página. Ela continua reservada. O vídeo ocupa até 64 MiB de mapeamento dedicado.
+
+A CPU inicial permanece com interrupções mascaráveis desabilitadas. Ainda não há GDT, TSS nem IDT próprias. As estruturas do firmware não ficam acessíveis no novo mapa. Uma exceção pode reiniciar a máquina sem diagnóstico. A validação atual se limita ao emulador.
+
+## Como verificar
+
+`make verify` testa o alocador com 4.096 combinações de seis páginas e percorre as tabelas com uma implementação independente no host. No QEMU, o teste exige a mensagem do kernel e lê CR3, RIP, RSP, os bits NXE e WP e a primeira entrada da PML4 pelo monitor. `make smoke RAM=16384` também exercitou localmente um quadro acima de 4 GiB.
+
+As propriedades e os defeitos usados para testar os verificadores ficam em [verify](../verify/ledger.tsv). Com a CLI 100x instalada, use `100x verify status` e `100x verify run`. Para repetir as seis mutações em cópias temporárias, execute o seguinte laço na raiz do projeto.
+
+```sh
+for id in frames paging kernel; do
+    100x verify mutate "$id" --edits "verify/edits/$id.json" --timeout 60 --min 100
+done
+```
+
+A enumeração tem limites explícitos. Os testes de paginação e do sistema usam amostras. A comparação C++ abaixo cobre os intervalos, sem atestar equivalência do kernel inteiro.
 
 ## Decisões e evidências
 

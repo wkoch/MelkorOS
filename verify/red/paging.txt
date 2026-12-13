@@ -1,0 +1,32 @@
+# made by 100x verify mutate
+# command: cargo test --locked --test paging
+# defect: boot/src/paging.rs:10 edit: Permitir escrita em código
+# exit: 101
+# digest: a5e936518abf20ab
+FAIL  paging. a planted defect made the check fail at boot/src/paging.rs:10: edit: Permitir escrita em código (exit 101)
+Compiling melkor-boot v0.1.0 (<project>/boot)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/paging.rs (target/debug/deps/paging-49e27d4018283770)
+
+running 3 tests
+test kernel_header_rejects_invalid_entry_alignment_and_truncation ... ok
+test rejects_invalid_spans_and_overlapping_memory ... ok
+test permissions_guard_pages_and_scratch_window ... FAILED
+
+failures:
+
+---- permissions_guard_pages_and_scratch_window stdout ----
+
+thread 'permissions_guard_pages_and_scratch_window' (144060) panicked at boot/tests/paging.rs:50:5:
+assertion `left == right` failed
+  left: Some((3145728, 3))
+ right: Some((3145728, 1))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    permissions_guard_pages_and_scratch_window
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test paging`
