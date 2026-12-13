@@ -13,7 +13,7 @@ A [ficha brasileira do SKU 18Z98LA](https://www.hp.com/br-pt/shop/probook-x360-4
 
 ## Próximas entregas
 
-1. Instalar GDT, TSS e IDT próprias, com pilha de emergência e diagnóstico de exceções. Verificar no QEMU que uma falta de página controlada produz o registro esperado antes de habilitar interrupções.
+1. Localizar a RSDP pelo UEFI, validar a XSDT e ler a MADT para identificar processadores e controladores de interrupções. Conferir a topologia no QEMU antes de habilitar o APIC e o temporizador. Os [testes de exceções](excecoes.md) já cobrem a CPU inicial no emulador.
 2. Coletar no HP a versão do firmware, modo GOP, tabelas ACPI e IDs de hardware. Remover números de série e endereços identificadores dos registros compartilhados. Preparar uma mídia removível de diagnóstico compatível com a política de boot da máquina.
 3. Levar interrupções, temporização, SMP, PCI, USB e armazenamento até um sistema de arquivos de teste. Registrar evidência por dispositivo.
 4. Acompanhar as interfaces do Haiku por subsistema. Priorizar processos, chamadas de sistema, IPC, VFS/BFS, kits e servidores gráficos. Testar compatibilidade de API, ABI e formatos separadamente.

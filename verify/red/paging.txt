@@ -2,10 +2,10 @@
 # command: cargo test --locked --test paging
 # defect: boot/src/paging.rs:10 edit: Permitir escrita em código
 # exit: 101
-# digest: a5e936518abf20ab
+# digest: c79f4f75aaf6bc30
 FAIL  paging. a planted defect made the check fail at boot/src/paging.rs:10: edit: Permitir escrita em código (exit 101)
 Compiling melkor-boot v0.1.0 (<project>/boot)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
      Running tests/paging.rs (target/debug/deps/paging-49e27d4018283770)
 
 running 3 tests
@@ -17,7 +17,7 @@ failures:
 
 ---- permissions_guard_pages_and_scratch_window stdout ----
 
-thread 'permissions_guard_pages_and_scratch_window' (144060) panicked at boot/tests/paging.rs:50:5:
+thread 'permissions_guard_pages_and_scratch_window' (28734) panicked at boot/tests/paging.rs:50:5:
 assertion `left == right` failed
   left: Some((3145728, 3))
  right: Some((3145728, 1))

@@ -15,4 +15,4 @@ The automatic edits read JavaScript and TypeScript. --edits takes a list of edit
 every defect
   killed    boot/src/paging.rs:10  edit: Permitir escrita em código. exit 101
   killed    boot/src/paging.rs:120  edit: Invadir a página de guarda. exit 101
-  killed    boot/src/handoff.rs:74  edit: Aceitar uma imagem de ABI desconhecida. exit 101
+  killed    boot/src/handoff.rs:84  edit: Aceitar uma imagem de ABI desconhecida. exit 101

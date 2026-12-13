@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: cargo test --locked -p melkor-kernel --lib
+# defect: kernel/src/lib.rs:50 edit: Marcar a TSS ocupada antes de LTR
+# exit: 101
+# digest: b62c32b64119052a
+FAIL  descriptors. a planted defect made the check fail at kernel/src/lib.rs:50: edit: Marcar a TSS ocupada antes de LTR (exit 101)
+Compiling melkor-kernel v0.1.0 (<project>/kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/deps/melkor_kernel-9b6067bf5430b988)
+
+running 4 tests
+test tests::haiku_descriptors ... ignored, executar via tools/compare_descriptors.py com o clone do Haiku
+test tests::guard_diagnostic_requires_the_right_address_and_error ... ok
+test tests::every_gate_preserves_the_address_and_uses_the_expected_stack ... ok
+test tests::task_and_segments_have_the_cpu_layout ... FAILED
+
+failures:
+
+---- tests::task_and_segments_have_the_cpu_layout stdout ----
+
+thread 'tests::task_and_segments_have_the_cpu_layout' (25764) panicked at kernel/src/lib.rs:174:9:
+assertion `left == right` failed
+  left: 9295582616215158887
+ right: 9295580417191903335
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::task_and_segments_have_the_cpu_layout
+
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p melkor-kernel --lib`

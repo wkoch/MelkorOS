@@ -13,7 +13,12 @@ from haiku import git, report
 
 class Report(unittest.TestCase):
     def test_changed_descriptors_are_never_compiled(self):
-        with patch("compare_descriptors.subprocess.check_output", return_value=b"changed"), \
+        class ChangedSource(bytes):
+            def decode(self):
+                raise AssertionError("Fonte não validada chegou à extração de C++")
+
+        data = ChangedSource(b"changed")
+        with patch("compare_descriptors.subprocess.check_output", return_value=data), \
                 patch("compare_descriptors.subprocess.run") as run:
             with self.assertRaisesRegex(SystemExit, "descriptors.cpp mudou"):
                 compare_descriptors.compare("unused")

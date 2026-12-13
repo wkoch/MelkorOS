@@ -1,0 +1,5 @@
+[
+  {"file":"kernel/src/lib.rs","find":"0x89 << 40","replace":"0x8b << 40","why":"Marcar a TSS ocupada antes de LTR"},
+  {"file":"kernel/src/lib.rs","find":"0x8e << 40","replace":"0xee << 40","why":"Abrir todas as portas para o modo usuário"},
+  {"file":"kernel/src/lib.rs","find":"(1 << 21)","replace":"(1 << 22)","why":"Deslocar o código de erro de #CP"}
+]

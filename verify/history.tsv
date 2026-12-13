@@ -15,3 +15,31 @@ ts	id	event	commit	hash	note	result
 2026-12-13T06:17:09Z	paging	run	ba48e06	3111ddab4a6c30fa	exit 0, 0 s	holds
 2026-12-13T06:17:09Z	kernel	run	ba48e06	8cb0ae39c08e36b9	exit 0, 1.3 s	holds
 2026-12-13T06:17:16Z	kernel	mutate	ba48e06	8cb0ae39c08e36b9	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/kernel.txt	killed 1 of 1
+2026-12-13T12:07:31Z	descriptors	add	117c15d	2b90b04b8846f9f8	As 256 portas preservam o endereço do tratador, selecionam a pilha prevista e usam DPL0. A TSS inicia disponível.	unchecked
+2026-12-13T12:07:31Z	oracle	add	117c15d	931ece0ee39114f3	O comparador rejeita descritores C++ com SHA-256 diferente antes de extrair ou compilar.	unchecked
+2026-12-13T12:07:31Z	exceptions	add	117c15d	f3f62cf5f6713285	O QEMU para com #PF, #UD e #DF na IST prevista e as sete palavras do quadro conferem com o diagnóstico.	unchecked
+2026-12-13T12:07:31Z	frames	run	117c15d	cc7bb4f98f034577	exit 0, 0 s	holds
+2026-12-13T12:07:31Z	paging	run	117c15d	ad650bd604963eb2	exit 0, 0 s	holds
+2026-12-13T12:07:31Z	kernel	run	117c15d	4e9f7c58395989ac	exit 0, 1.4 s	holds
+2026-12-13T12:07:33Z	descriptors	run	117c15d	2b90b04b8846f9f8	exit 0, 0 s	holds
+2026-12-13T12:07:33Z	oracle	run	117c15d	931ece0ee39114f3	exit 0, 0.1 s	holds
+2026-12-13T12:07:33Z	exceptions	run	117c15d	f3f62cf5f6713285	exit 0, 1.4 s	holds
+2026-12-13T12:07:34Z	paging	sync	117c15d	ad650bd604963eb2	Conferi as quatro pilhas de oito páginas RW NX, as guardas ausentes e o tamanho do bloco de boot.	holds
+2026-12-13T12:07:35Z	kernel	sync	117c15d	4e9f7c58395989ac	Revisei a entrada com ABI 2, a instalação das tabelas e a checagem do monitor para a CPU em HLT.	holds
+2026-12-13T12:07:35Z	descriptors	mutate	117c15d	2b90b04b8846f9f8	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/descriptors.txt	killed 3 of 3
+2026-12-13T12:07:35Z	oracle	mutate	117c15d	931ece0ee39114f3	killed 0, survived 1, invalid 0. 1 planted. Report in verify/mutation/oracle.txt	killed 0 of 1
+2026-12-13T12:09:09Z	oracle	mutate	117c15d	931ece0ee39114f3	killed 0, survived 1, invalid 0. 1 planted. Report in verify/mutation/oracle.txt	killed 0 of 1
+2026-12-13T12:09:15Z	oracle	mutate	117c15d	931ece0ee39114f3	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/oracle.txt	killed 1 of 1
+2026-12-13T12:09:26Z	exceptions	mutate	117c15d	f3f62cf5f6713285	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/exceptions.txt	killed 2 of 2
+2026-12-13T12:09:26Z	paging	mutate	117c15d	ad650bd604963eb2	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/paging.txt	killed 3 of 3
+2026-12-13T12:09:32Z	kernel	mutate	117c15d	4e9f7c58395989ac	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/kernel.txt	killed 1 of 1
+2026-12-13T12:09:33Z	frames	mutate	117c15d	cc7bb4f98f034577	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/frames.txt	killed 2 of 2
+2026-12-13T12:09:49Z	oracle	amend	117c15d	88f92cf4aacc7746	was {"property":"O comparador rejeita descritores C++ com SHA-256 diferente antes de extrair ou compilar.","covers":"tools/compare_descriptors.py,tools/test_haiku.py","command":"python3 tools/test_haiku.py","level":"sampled"} evidence: Uma inversão de operador com tamanho idêntico passou com bytecode anterior. Isolar a leitura e desabilitar a gravação de bytecode na verificação.	unchecked
+2026-12-13T12:09:49Z	oracle	run	117c15d	88f92cf4aacc7746	exit 0, 0.3 s	holds
+2026-12-13T12:09:50Z	oracle	mutate	117c15d	88f92cf4aacc7746	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/oracle.txt	killed 1 of 1
+2026-12-13T12:10:03Z	frames	run	117c15d	cc7bb4f98f034577	exit 0, 0 s	holds
+2026-12-13T12:10:03Z	paging	run	117c15d	ad650bd604963eb2	exit 0, 0 s	holds
+2026-12-13T12:10:03Z	kernel	run	117c15d	4e9f7c58395989ac	exit 0, 1.3 s	holds
+2026-12-13T12:10:04Z	descriptors	run	117c15d	2b90b04b8846f9f8	exit 0, 0 s	holds
+2026-12-13T12:10:04Z	oracle	run	117c15d	88f92cf4aacc7746	exit 0, 0.2 s	holds
+2026-12-13T12:10:04Z	exceptions	run	117c15d	f3f62cf5f6713285	exit 0, 1.5 s	holds

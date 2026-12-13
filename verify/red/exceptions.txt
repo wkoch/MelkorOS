@@ -1,0 +1,98 @@
+# made by 100x verify mutate
+# command: make -j3 faults
+# defect: kernel/src/exceptions.rs:105 edit: Inverter ZF somente na mensagem do diagnóstico
+# exit: 2
+# digest: c8e512bf8ec6a6d7
+FAIL  exceptions. a planted defect made the check fail at kernel/src/exceptions.rs:105: edit: Inverter ZF somente na mensagem do diagnóstico (exit 2)
+cargo build --locked --release -p melkor-kernel --target x86_64-unknown-none --target-dir target/fault-page --features fault-page
+cargo build --locked --release -p melkor-kernel --target x86_64-unknown-none --target-dir target/fault-opcode --features fault-opcode
+cargo build --locked --release -p melkor-kernel --target x86_64-unknown-none --target-dir target/fault-double --features fault-double
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling melkor-kernel v0.1.0 (<project>/kernel)
+   Compiling melkor-kernel v0.1.0 (<project>/kernel)
+   Compiling melkor-kernel v0.1.0 (<project>/kernel)
+    Finished    Finished `release` profile [optimized] target(s) in 0.19s
+ `release` profile [optimized] target(s) in 0.19s
+objcopy -O binary target/fault-page/x86_64-unknown-none/release/melkor-kernel target/fault-page/kernel.bin
+objcopy -O binary target/fault-opcode/x86_64-unknown-none/release/melkor-kernel target/fault-opcode/kernel.bin
+MELKOR_KERNEL="<project>/target/fault-page/kernel.bin" cargo build --locked --release -p melkor-uefi --target x86_64-unknown-uefi --features qemu --target-dir target/fault-page
+MELKOR_KERNEL="<project>/target/fault-opcode/kernel.bin" cargo build --locked --release -p melkor-uefi --target x86_64-unknown-uefi --features qemu --target-dir target/fault-opcode
+    Finished `release` profile [optimized] target(s) in 0.20s
+objcopy -O binary target/fault-double/x86_64-unknown-none/release/melkor-kernel target/fault-double/kernel.bin
+MELKOR_KERNEL="<project>/target/fault-double/kernel.bin" cargo build --locked --release -p melkor-uefi --target x86_64-unknown-uefi --features qemu --target-dir target/fault-double
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling melkor-uefi v0.1.0 (<project>/platform/uefi)
+   Compiling melkor-uefi v0.1.0 (<project>/platform/uefi)
+   Compiling melkor-uefi v0.1.0 (<project>/platform/uefi)
+    Finished `release` profile [optimized] target(s) in 0.26s
+python3 tools/qemu.py target/fault-page/x86_64-unknown-uefi/release/melkor.efi 256 --fault page
+    Finished `release` profile [optimized] target(s) in 0.27s
+python3 tools/qemu.py target/fault-opcode/x86_64-unknown-uefi/release/melkor.efi 256 --fault opcode
+    Finished `release` profile [optimized] target(s) in 0.26s
+python3 tools/qemu.py target/fault-double/x86_64-unknown-uefi/release/melkor.efi 256 --fault double
+qemu-system-x86_64: terminating on signal 15 from pid 28018 (python3)
+MELKOR FAULT vector=14 error=2 rip=ffffffff80003b66 cs=8 flags=10043 rsp=ffffffff8200fe80 ss=10 cr2=ffffffff81ffffff frame=ffffffff82021fc8
+CR3=dc7c000 RIP=ffffffff800023d2 RSP=ffffffff82021da0 NX WP GDT TSS IDT
+qemu-system-x86_64: terminating on signal 15 from pid 28025 (python3)
+Traceback (most recent call last):
+  File "<project>/tools/qemu.py", line 169, in <module>
+    smoke(cmd, args.ram, output, args.fault)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tools/qemu.py", line 125, in smoke
+    check_fault(fault, trace, cpu, monitor)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tools/qemu.py", line 72, in check_fault
+    raise RuntimeError(f"Diagnóstico diverge do quadro salvo: {raw}")
+RuntimeError: Diagnóstico diverge do quadro salvo: ffffffff82021fc8: 0x000000000000000e 0x0000000000000002
+ffffffff82021fd8: 0xffffffff80003b66 0x0000000000000008
+ffffffff82021fe8: 0x0000000000010003 0xffffffff8200fe80
+ffffffff82021ff8: 0x0000000000000010
+
+MELKOR FAULT vector=6 error=0 rip=ffffffff80003b5f cs=8 flags=10043 rsp=ffffffff8200fe80 ss=10 cr2=0 frame=ffffffff82021fc8
+CR3=dc7c000 RIP=ffffffff800023d2 RSP=ffffffff82021da0 NX WP GDT TSS IDT
+Traceback (most recent call last):
+  File "<project>/tools/qemu.py", line 169, in <module>
+    smoke(cmd, args.ram, output, args.fault)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tools/qemu.py", line 125, in smoke
+    check_fault(fault, trace, cpu, monitor)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tools/qemu.py", line 72, in check_fault
+    raise RuntimeError(f"Diagnóstico diverge do quadro salvo: {raw}")
+RuntimeError: Diagnóstico diverge do quadro salvo: ffffffff82021fc8: 0x0000000000000006 0x0000000000000000
+ffffffff82021fd8: 0xffffffff80003b5f 0x0000000000000008
+ffffffff82021fe8: 0x0000000000010003 0xffffffff8200fe80
+ffffffff82021ff8: 0x0000000000000010
+
+make: *** [Makefile:41: fault-page] Error 1
+make: *** Waiting for unfinished jobs....
+qemu-system-x86_64: terminating on signal 15 from pid 28045 (python3)
+make: *** [Makefile:41: fault-opcode] Error 1
+MELKOR FAULT vector=8 error=0 rip=ffffffff80003b77 cs=8 flags=c6 rsp=ffffffff8200fe80 ss=10 cr2=ffffffff81ffffff frame=ffffffff82018fc8
+CR3=dc7c000 RIP=ffffffff800023d2 RSP=ffffffff82018da0 NX WP GDT TSS IDT
+Traceback (most recent call last):
+  File "<project>/tools/qemu.py", line 169, in <module>
+    smoke(cmd, args.ram, output, args.fault)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tools/qemu.py", line 125, in smoke
+    check_fault(fault, trace, cpu, monitor)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>/tools/qemu.py", line 72, in check_fault
+    raise RuntimeError(f"Diagnóstico diverge do quadro salvo: {raw}")
+RuntimeError: Diagnóstico diverge do quadro salvo: ffffffff82018fc8: 0x0000000000000008 0x0000000000000000
+ffffffff82018fd8: 0xffffffff80003b77 0x0000000000000008
+ffffffff82018fe8: 0x0000000000000086 0xffffffff8200fe80
+ffffffff82018ff8: 0x0000000000000010
+
+make: *** [Makefile:41: fault-double] Error 1

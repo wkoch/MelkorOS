@@ -1,0 +1,24 @@
+# made by 100x verify mutate
+# command: python3 -B -X pycache_prefix=target/verify-cache tools/test_haiku.py
+# defect: tools/compare_descriptors.py:43 edit: Inverter a condição de integridade antes da extração de C++
+# exit: 1
+# digest: 01f1ecc69f00b184
+FAIL  oracle. a planted defect made the check fail at tools/compare_descriptors.py:43: edit: Inverter a condição de integridade antes da extração de C++ (exit 1)
+F.
+======================================================================
+FAIL: test_changed_descriptors_are_never_compiled (__main__.Report.test_changed_descriptors_are_never_compiled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/tools/test_haiku.py", line 24, in test_changed_descriptors_are_never_compiled
+    compare_descriptors.compare("unused")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<project>/tools/compare_descriptors.py", line 45, in compare
+    source = raw.decode()
+  File "<project>/tools/test_haiku.py", line 18, in decode
+    raise AssertionError("Fonte não validada chegou à extração de C++")
+AssertionError: Fonte não validada chegou à extração de C++
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.053s
+
+FAILED (failures=1)

@@ -2,32 +2,32 @@
 # command: cargo test --locked --test frames
 # defect: boot/src/frames.rs:21 edit: Ignorar reservas sobrepostas
 # exit: 101
-# digest: d0f456dd9b0ca838
+# digest: 79a97a434b42af09
 FAIL  frames. a planted defect made the check fail at boot/src/frames.rs:21: edit: Ignorar reservas sobrepostas (exit 101)
 Compiling melkor-boot v0.1.0 (<project>/boot)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
      Running tests/frames.rs (target/debug/deps/frames-b300b9c43bc51c1d)
 
 running 2 tests
-test exclusions_and_bounds ... FAILED
 test allocation_matches_bitmap_until_exhaustion ... FAILED
+test exclusions_and_bounds ... FAILED
 
 failures:
 
----- exclusions_and_bounds stdout ----
-
-thread 'exclusions_and_bounds' (143696) panicked at boot/tests/frames.rs:75:5:
-assertion `left == right` failed
-  left: Some(1052672)
- right: None
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
 ---- allocation_matches_bitmap_until_exhaustion stdout ----
 
-thread 'allocation_matches_bitmap_until_exhaustion' (143695) panicked at boot/tests/frames.rs:41:13:
+thread 'allocation_matches_bitmap_until_exhaustion' (29811) panicked at boot/tests/frames.rs:41:13:
 assertion `left == right` failed
   left: 1
  right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- exclusions_and_bounds stdout ----
+
+thread 'exclusions_and_bounds' (29812) panicked at boot/tests/frames.rs:75:5:
+assertion `left == right` failed
+  left: Some(1052672)
+ right: None
 
 
 failures:

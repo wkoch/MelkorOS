@@ -11,11 +11,14 @@ git clone --filter=blob:none --no-checkout https://github.com/haiku/haiku.git ..
 git -C ../haiku fetch origin master
 python3 tools/haiku.py ../haiku --to origin/master
 python3 tools/compare.py ../haiku
+python3 tools/compare_descriptors.py ../haiku
 ```
 
 O relatório lê objetos Git. Para cada componente, compara a revisão registrada com o destino e indica o código Rust e os testes afetados. Também lista alterações sem mapeamento dentro dos diretórios observados desde `baseline`. Uma renomeação aparece como remoção e adição. A ferramenta não altera o clone, não importa código e não interpreta equivalência semântica. Um clone raso precisa conter as duas revisões. Um clone parcial pode baixar objetos sob demanda.
 
 A comparação diferencial precisa de C++17 e é executada à parte de `cargo test`. [compare.py](../tools/compare.py) verifica o SHA-256 do arquivo C++ da revisão de `ranges`, extrai as funções de intervalo e compila um executável temporário com tipos e macros mínimos. A cada caso, compara total, início e tamanho de todas as regiões ordenadas. São 255 máscaras de páginas, nove posições de corte e quatro comprimentos. O teste cobre essas funções, sem emular MMU, firmware ou o restante do Haiku.
+
+[compare_descriptors.py](../tools/compare_descriptors.py) confere o SHA-256 de `descriptors.cpp` na revisão de `exceptions` antes de extrair e compilar os construtores do Haiku. O teste compara os descritores de 256 endereços de TSS e as 256 portas da IDT. Verifica os valores originais de DPL e IST antes de aplicar as [diferenças de política](excecoes.md). Ao atualizar o Haiku, revise também as rotinas de entrada em assembly e os vetores com código de erro. A comparação de descritores não executa essas rotinas.
 
 ## Integrar uma mudança
 

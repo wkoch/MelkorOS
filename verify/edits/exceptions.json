@@ -1,0 +1,4 @@
+[
+  {"file":"kernel/src/exceptions.rs","find":"fault.flags,","replace":"fault.flags ^ 0x40,","why":"Inverter ZF somente na mensagem do diagnóstico"},
+  {"file":"kernel/src/lib.rs","find":"8 => 1,  // #DF","replace":"8 => 2,  // #DF","why":"Entregar a falha dupla na pilha comum"}
+]

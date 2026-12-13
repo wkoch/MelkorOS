@@ -1,0 +1,3 @@
+[
+  {"file":"tools/compare_descriptors.py","find":"if hashlib.sha256(raw).hexdigest() != SHA256:","replace":"if hashlib.sha256(raw).hexdigest() == SHA256:","why":"Inverter a condição de integridade antes da extração de C++"}
+]
